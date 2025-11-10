@@ -1,5 +1,8 @@
 var appRoot = require('app-root-path');
 
+// Load environment variables from .env file
+require('dotenv').config();
+
 module.exports = function(app) {
 	//appRoot faz parte da documentação do js
 	var config = {
@@ -67,9 +70,9 @@ module.exports = function(app) {
 			"retryDelay": 1000
 		},
 		"mongo": {
-			"host": process.env.MONGO_HOST,
-			"port":  process.env.MONGO_PORT,
-			"dbname":  process.env.MONGO_DATABASE
+			"host": process.env.MONGO_HOST || "localhost",
+			"port":  process.env.MONGO_PORT || 27017,
+			"dbname":  process.env.MONGO_DATABASE || "tvi"
 		},
 		"jobs": {
 			"timezone": 'America/Sao_Paulo',

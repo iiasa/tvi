@@ -7,11 +7,32 @@ The increasing number of sensors orbiting the earth is systematically producing 
 ![alt tag](https://raw.githubusercontent.com/lapig-ufg/tvi/master/docs/admin.png)
 
 ## Running:
- 1. Start MongoDB
+
+### Docker Deployment (Recommended)
+
+See [DOCKER_README.md](DOCKER_README.md) for quick start or [docs/DOCKER_SETUP.md](docs/DOCKER_SETUP.md) for detailed instructions.
+
+```bash
+# Quick start
+cp env.example .env
+# Edit .env with your configuration
+docker-compose up -d
+```
+
+### Manual Setup
+
+1. Start MongoDB
  ```
  mongod
  ```
- 2. Start Server
+2. Seed Super Admin (optional)
+ ```bash
+ cd src/server
+ npm run seed:admin
+ # Or with custom password
+ npm run seed:admin:generate
+ ```
+3. Start Server
  ```
  ./prod-start.sh
  ```

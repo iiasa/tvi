@@ -68,7 +68,7 @@ module.exports = function(app) {
 
 			if(campaign) {
 
-				users.findOne({ _id: 'admin'}, async function(err, adminUser) {
+				users.findOne({ username: 'admin'}, async function(err, adminUser) {
 					if(err) {
 						const logId = await logger.error('Database error finding admin user', {
 							module: 'login',
@@ -82,7 +82,16 @@ module.exports = function(app) {
 						});
 					}
 					
-					if((senha == campaign.password) || (senha == adminUser.password)) {
+					if(!adminUser) {
+						await logger.warn('Admin user not found in database', {
+							module: 'login',
+							function: 'enterTvi',
+							metadata: { name, campaignId },
+							req: request
+						});
+					}
+					
+					if((senha == campaign.password) || (adminUser && senha == adminUser.password)) {
 
 						request.session.user = { 
 							"name": name,
@@ -90,7 +99,7 @@ module.exports = function(app) {
 							"type": "inspector"
 						};
 
-						if(name == 'admin' && senha == adminUser.password) {
+						if(name == 'admin' && adminUser && senha == adminUser.password) {
 							request.session.user.type = 'supervisor';
 						}
 
@@ -133,19 +142,40 @@ module.exports = function(app) {
 
 	Login.logoff = async function(request, response) {
 		
-		var name = request.session.user.name;
+		// Check if user session exists
+		if (!request.session || !request.session.user) {
+			await logger.warn('Logoff attempt without active session', {
+				module: 'login',
+				function: 'logoff',
+				req: request
+			});
+			response.write("deslogado");
+			response.end();
+			return;
+		}
+
 		var user = request.session.user;
-		var campaign = request.session.user.campaign;
+		var name = user.name;
+		var campaign = user.campaign;
 
 		if(user.type == 'inspector') {
 
-			statusLogin.update({"_id": name+"_"+campaign._id}, {$set:{"status":"Offline"}})
-			points.update({'_id': request.session.currentPointId}, {'$inc':{'underInspection': -1}})
+			if (campaign && campaign._id) {
+				statusLogin.update({"_id": name+"_"+campaign._id}, {$set:{"status":"Offline"}})
+			}
+			
+			if (request.session.currentPointId) {
+				points.update({'_id': request.session.currentPointId}, {'$inc':{'underInspection': -1}})
+			}
 
 			await logger.info('Inspector logged off', {
 				module: 'login',
 				function: 'logoff',
-				metadata: { name, campaignId: campaign._id, pointId: request.session.currentPointId },
+				metadata: { 
+					name, 
+					campaignId: campaign ? campaign._id : null, 
+					pointId: request.session.currentPointId 
+				},
 				req: request
 			});
 

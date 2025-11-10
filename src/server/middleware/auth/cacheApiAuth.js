@@ -254,7 +254,7 @@ module.exports = function (app) {
                 }
                 
                 // Find the admin user to get credentials for API calls
-                const adminUser = await usersCollection.findOne({ _id: 'admin' });
+                const adminUser = await usersCollection.findOne({ username: 'admin' });
                 
                 if (adminUser && supervisor.name === 'admin') {
                     req.authenticatedUser = {

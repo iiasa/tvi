@@ -1,0 +1,21 @@
+version: '3.8'
+
+# Development override for docker-compose.yml
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+services:
+  tvi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: node-base  # Use build stage for development
+    environment:
+      - NODE_ENV=dev
+    volumes:
+      # Mount source code for live reload
+      - ./src/server:/app
+      - ./src/client:/app/../client
+      # Preserve node_modules
+      - /app/node_modules
+    command: npm run dev
+

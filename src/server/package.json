@@ -60,9 +60,13 @@
     "xml2js": "0.4.23"
   },
   "scripts": {
-    "start": "NODE_ENV=dev NODE_NO_WARNINGS=1 node --no-deprecation app-tvi-cluster.js",
-    "dev": "NODE_NO_WARNINGS=1 nodemon --no-deprecation app-tvi-cluster.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node --no-deprecation --openssl-legacy-provider app-tvi-cluster.js",
+    "dev": "nodemon --no-deprecation --openssl-legacy-provider app-tvi-cluster.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "seed:admin": "node --openssl-legacy-provider scripts/create-super-admin.js",
+    "seed:admin:generate": "node --openssl-legacy-provider scripts/create-super-admin.js --generate-password",
+    "seed:admin:update": "node --openssl-legacy-provider scripts/create-super-admin.js --update",
+    "import:dump": "node --openssl-legacy-provider ../../scripts/import-dump.js"
   },
   "repository": "",
   "author": "",
